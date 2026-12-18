@@ -1,0 +1,23 @@
+[Unit]
+Description=Pydantic Telegram Council (FastAPI headless service)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env uv run uvicorn main:app --host 127.0.0.1 --port 8000 --no-reload
+Restart=always
+RestartSec=5
+EnvironmentFile=/etc/default/council-env
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=council
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/tmp
+
+[Install]
+WantedBy=multi-user.target

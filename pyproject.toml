@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pydantic-telegram-council"
+version = "0.1.0"
+description = "Multi-agent deliberative council system over Telegram using Pydantic AI and LiteRouter"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.10.0",
+    "pydantic-ai>=2.46.0",
+    "pydantic-ai-harness>=0.33.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.2",
+    "tenacity>=9.0.0",
+    "logfire[fastapi,httpx]>=2.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "radon>=6.0.1",
+    "ruff>=0.15.5",
+    "pyright>=1.1.411",
+]
+
+[project.scripts]
+guard = "guard.guardrail:main"
+find-airlock = "guard.rules.airlock:main"
+find-any = "guard.rules.any_types:main"
+find-deadly = "guard.rules.deadly_defaults:main"
+find-fallbacks = "guard.rules.banned_fallbacks:main"
+find-pydantic = "guard.rules.pydantic_compliance:main"
+find-strict-schema = "guard.rules.strict_schema:main"
+find-type-ignores = "guard.rules.no_type_ignore:main"
+find-duplicates = "guard.rules.duplicates:main"
+find-magic = "guard.rules.magic_strings:main"
+find-truncation = "guard.rules.truncation:main"
+find-hallucinations = "guard.rules.hallucinations:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core*", "council*", "api*", "infrastructure*", "guard*"]
+exclude = ["tests*", "sessions*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "TID", "W", "I", "N", "UP"]
+ignore = ["E501", "N999"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"baziforecaster".msg = "Do not import from baziforecaster — council is a standalone repository."
+"langchain".msg = "LangChain is banned. Use Pydantic AI."
+
+[tool.pyright]
+include = ["council", "core", "api", "infrastructure", "guard", "main.py"]
+exclude = ["**/node_modules", "**/__pycache__", ".venv", ".checkpoints"]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["."]
+reportMissingImports = true
+reportMissingTypeStubs = false
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

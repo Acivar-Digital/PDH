@@ -1,0 +1,71 @@
+# Python 3.14 — PTC (Pydantic Telegram Council)
+# Comprehensive ignore for multi-agent council repo
+
+# --- Python bytecode / caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Environment / secrets ---
+.env
+.env.local
+.env.*.local
+.env.production
+*.env
+
+# --- Test caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.checkpoints/
+.coverage
+htmlcov/
+
+# --- Beads / Dolt (selective — .beads/ kept; only session artifacts) ---
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+
+# --- Session artifacts ---
+sessions/**/*.jsonl
+sessions/**/*.md
+sessions/*.jsonl
+sessions/*.md
+!sessions/.gitkeep
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Logfire / telemetry scratch ---
+/logfire_tmp/
+/telemetry_scratch/
+
+# --- Build artifacts ---
+*.log
+logs/
+
+# --- OpenCode / Node ---
+node_modules
+node_modules/
+.opencode/node_modules/
+.opencode/bun.lock
+.council.pid
+.council-web.pid

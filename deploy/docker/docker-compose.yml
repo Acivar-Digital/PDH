@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  council:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    container_name: council_app
+    restart: always
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_WEBHOOK_URL=${TELEGRAM_WEBHOOK_URL}
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET}
+      - ALLOWED_CHAT_IDS=${ALLOWED_CHAT_IDS}
+      - CLOUDFLARE_TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+      - ANTIGRAVITY_MANAGER_URL=${ANTIGRAVITY_MANAGER_URL}
+      - ANTIGRAVITY_MANAGER_KEY=${ANTIGRAVITY_MANAGER_KEY}
+      - LITEROUTER_BASE_URL=${LITEROUTER_BASE_URL}
+      - LITEROUTER_API_KEY=${LITEROUTER_API_KEY}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - council_net
+    depends_on:
+      - cloudflared
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared_tunnel
+    restart: always
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - council_net
+
+networks:
+  council_net:
+    driver: bridge

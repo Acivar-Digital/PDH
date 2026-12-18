@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏛️ Council Deliberation Chamber</title>
+  <style>
+    /* Zero-CDN sovereign design tokens */
+    :root {
+      --bg-base: #080d1a;
+      --bg-surface: #0f172a;
+      --bg-card: #131b2e;
+      --bg-card-header: #17223b;
+      --bg-input: #0b1120;
+      --border-subtle: #1e293b;
+      --border-medium: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --accent-creator: #3b82f6;
+      --accent-creator-soft: rgba(59, 130, 246, 0.12);
+      --accent-creator-border: rgba(59, 130, 246, 0.35);
+      --accent-contrarian: #f59e0b;
+      --accent-contrarian-soft: rgba(245, 158, 11, 0.12);
+      --accent-contrarian-border: rgba(245, 158, 11, 0.35);
+      --accent-synthesizer: #10b981;
+      --accent-synthesizer-soft: rgba(16, 185, 129, 0.12);
+      --accent-synthesizer-border: rgba(16, 185, 129, 0.35);
+      --status-idle: #64748b;
+      --status-running: #38bdf8;
+      --status-consensus: #10b981;
+      --status-error: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-branding {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .header-icon {
+      font-size: 1.9rem;
+      line-height: 1;
+    }
+
+    .header-title-wrap h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .header-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: rgba(100, 116, 139, 0.15);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.25s ease;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-idle);
+    }
+
+    .status-badge.idle .status-dot {
+      background: var(--status-idle);
+    }
+
+    .status-badge.running {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+    .status-badge.running .status-dot {
+      background: var(--status-running);
+      box-shadow: 0 0 10px var(--status-running);
+      animation: pulse-dot 1.2s infinite ease-in-out;
+    }
+
+    .status-badge.consensus {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .status-badge.consensus .status-dot {
+      background: var(--status-consensus);
+      box-shadow: 0 0 10px var(--status-consensus);
+    }
+
+    .status-badge.error {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .status-badge.error .status-dot {
+      background: var(--status-error);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Inquiry Panel */
+    .inquiry-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .inquiry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .inquiry-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .inquiry-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .textarea-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    textarea.topic-input {
+      width: 100%;
+      min-height: 90px;
+      max-height: 240px;
+      resize: vertical;
+      background: var(--bg-input);
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea.topic-input:focus {
+      border-color: var(--accent-creator);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea.topic-input::placeholder {
+      color: #475569;
+    }
+
+    .inquiry-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .suggestions-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .suggestion-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: var(--accent-creator-border);
+      color: #93c5fd;
+    }
+
+    .button-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-left: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-medium);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Advanced Settings Toggle */
+    details.advanced-settings {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    details.advanced-settings summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-secondary);
+    }
+
+    details.advanced-settings summary:hover {
+      color: var(--text-primary);
+    }
+
+    .advanced-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 0.65rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .field-group label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .field-group input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      width: 220px;
+    }
+
+    /* Chamber Grid (3 Columns) */
+    .chamber-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .chamber-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Persona Cards */
+    .persona-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .persona-card.creator {
+      border-top: 3px solid var(--accent-creator);
+    }
+    .persona-card.contrarian {
+      border-top: 3px solid var(--accent-contrarian);
+    }
+    .persona-card.synthesizer {
+      border-top: 3px solid var(--accent-synthesizer);
+    }
+
+    /* Active Glow Highlight when Deliberating */
+    .persona-card.creator.is-active {
+      border-color: var(--accent-creator);
+      box-shadow: 0 0 25px rgba(59, 130, 246, 0.28), 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .persona-card.contrarian.is-active {
+      border-color: var(--accent-contrarian);
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.28), 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .persona-card.synthesizer.is-active {
+      border-color: var(--accent-synthesizer);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.28), 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Card Header */
+    .card-header {
+      padding: 0.9rem 1.15rem;
+      background: var(--bg-card-header);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-persona-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .persona-avatar {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .persona-names {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .persona-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .persona-role-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .creator .persona-role-badge { color: #93c5fd; }
+    .contrarian .persona-role-badge { color: #fde68a; }
+    .synthesizer .persona-role-badge { color: #a7f3d0; }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .round-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .persona-status-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .persona-status-pill .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .persona-status-pill.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+    .persona-status-pill.active .pill-dot {
+      background: #38bdf8;
+      animation: pulse-dot 1s infinite ease-in-out;
+    }
+
+    .persona-status-pill.complete {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .persona-status-pill.complete .pill-dot {
+      background: #10b981;
+    }
+
+    /* Card Output Body */
+    .card-body {
+      padding: 1.15rem;
+      height: 500px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      scroll-behavior: smooth;
+    }
+
+    /* Custom Scrollbar */
+    .card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .card-body::-webkit-scrollbar-thumb {
+      background: var(--border-medium);
+      border-radius: 4px;
+    }
+    .card-body::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    .stream-content {
+      flex: 1;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    /* Empty state placeholder */
+    .placeholder-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2rem 1rem;
+      gap: 0.65rem;
+    }
+
+    .placeholder-icon {
+      font-size: 2.2rem;
+      opacity: 0.35;
+    }
+
+    .placeholder-text {
+      font-size: 0.84rem;
+      max-width: 240px;
+    }
+
+    /* Card Footer */
+    .card-footer {
+      padding: 0.55rem 1.15rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .governed-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .token-counter {
+      font-family: var(--font-mono);
+    }
+
+    /* Deliberation Completed Transcript Banner */
+    .transcript-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(15, 23, 42, 0.8));
+      border: 1px solid var(--accent-synthesizer-border);
+      border-radius: 12px;
+      padding: 1.15rem 1.5rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+    }
+
+    .transcript-banner.is-visible {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .transcript-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .transcript-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .transcript-path-line {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .transcript-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Error Alert Box */
+    .error-alert {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 0.85rem 1.25rem;
+      display: none;
+      align-items: flex-start;
+      gap: 0.75rem;
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
+    .error-alert.is-visible {
+      display: flex;
+    }
+
+    .error-alert-close {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* Minimal Safe Markdown Styling */
+    .md-h1, .md-h2, .md-h3, .md-h4 {
+      color: var(--text-primary);
+      font-weight: 700;
+      margin-top: 0.85rem;
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+    .md-h1 { font-size: 1.15rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.3rem; }
+    .md-h2 { font-size: 1.05rem; }
+    .md-h3 { font-size: 0.95rem; }
+    .md-h4 { font-size: 0.88rem; }
+
+    .code-block {
+      background: #080d1a;
+      border: 1px solid var(--border-medium);
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin: 0.65rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .inline-code {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: #93c5fd;
+    }
+
+    .md-blockquote {
+      border-left: 3px solid #475569;
+      padding-left: 0.75rem;
+      margin: 0.65rem 0;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .md-ul {
+      padding-left: 1.25rem;
+      margin: 0.5rem 0;
+    }
+
+    .md-li {
+      margin-bottom: 0.25rem;
+    }
+
+    .md-p-gap {
+      height: 0.65rem;
+    }
+
+    strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    em {
+      color: #cbd5e1;
+    }
+
+    /* Footer info */
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="header-branding">
+        <div class="header-icon">🏛️</div>
+        <div class="header-title-wrap">
+          <h1>Council Deliberation Chamber</h1>
+          <div class="header-subtitle">Multi-Agent Sovereign Dialectic • Creator → Contrarian → Synthesizer</div>
+        </div>
+      </div>
+      <div class="header-badge-wrap">
+        <div id="chamber-status-badge" class="status-badge idle">
+          <span class="status-dot"></span>
+          <span id="chamber-status-text">Chamber Idle</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error Alert Container -->
+    <div id="error-alert" class="error-alert" role="alert">
+      <span>⚠️</span>
+      <span id="error-alert-message">Deliberation error encountered.</span>
+      <button id="btn-close-error" class="error-alert-close" title="Dismiss">&times;</button>
+    </div>
+
+    <!-- Inquiry / Topic Submission Panel -->
+    <section class="inquiry-panel">
+      <div class="inquiry-header">
+        <div class="inquiry-label">
+          <span>📜</span>
+          <span>Deliberation Inquiry / Dispute</span>
+        </div>
+        <div class="inquiry-hint">
+          Autonomous multi-round DAG: Proposal → Ruthless Critique → Arbitrated Verdict
+        </div>
+      </div>
+
+      <div class="textarea-wrap">
+        <textarea
+          id="topic-input"
+          class="topic-input"
+          rows="3"
+          placeholder="Enter topic or dilemma for Council deliberation..."
+        ></textarea>
+      </div>
+
+      <div class="inquiry-actions-bar">
+        <div class="suggestions-wrap">
+          <span class="suggestion-chip" data-prompt="Should Council adopt transactional JSONL ledgers for durable multi-turn memory?">📁 JSONL Memory</span>
+          <span class="suggestion-chip" data-prompt="Monolith vs Microservices for sovereign high-resilience AI Council DAG?">🏗️ Monolith vs Microservices</span>
+          <span class="suggestion-chip" data-prompt="Server-Sent Events (SSE) vs WebSockets for multi-agent live streaming?">⚡ SSE vs WebSockets</span>
+          <span class="suggestion-chip" data-prompt="Should we enforce strict AST compile-time quality gates over runtime exception recovery?">🛡️ AST Gates vs Runtime</span>
+        </div>
+
+        <div class="button-group">
+          <button id="btn-clear" class="btn btn-secondary" title="Clear topic and chamber view">Clear</button>
+          <button id="btn-abort" class="btn btn-danger" style="display: none;" title="Abort live deliberation">Abort</button>
+          <button id="btn-convene" class="btn btn-primary" title="Convene the Council DAG">
+            <span>⚡</span>
+            <span id="btn-convene-text">Convene Council</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Advanced Session Settings (Chat ID & Session ID) -->
+      <details class="advanced-settings">
+        <summary>Advanced Sovereign Session Parameters</summary>
+        <div class="advanced-fields">
+          <div class="field-group">
+            <label for="input-chat-id">Chat ID (Integer Ledger Binding):</label>
+            <input type="number" id="input-chat-id" value="123456789" />
+          </div>
+          <div class="field-group">
+            <label for="input-session-id">Session ID (Unique Deliberation Key):</label>
+            <input type="text" id="input-session-id" placeholder="Auto-generated if empty" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Transcript Completed Banner -->
+    <section id="transcript-banner" class="transcript-banner">
+      <div class="transcript-info">
+        <div class="transcript-title">
+          <span>✨</span>
+          <span>Consensus Reached & Ledger Persisted</span>
+        </div>
+        <div>
+          <span class="transcript-path-line" id="transcript-path-display">sessions/.../deliberation-*.md</span>
+        </div>
+      </div>
+      <div class="transcript-actions">
+        <button id="btn-copy-path" class="btn btn-secondary" title="Copy disk path to clipboard">Copy Path</button>
+        <button id="btn-copy-markdown" class="btn btn-secondary" title="Copy combined Markdown deliberation">Copy Markdown</button>
+      </div>
+    </section>
+
+    <!-- The 3 Persona Cards Grid -->
+    <main class="chamber-grid">
+      <!-- 1. Creator (Thesis) -->
+      <article id="card-creator" class="persona-card creator">
+        <header class="card-header">
+          <div class="card-persona-title">
+            <div class="persona-avatar">🏛️</div>
+            <div class="persona-names">
+              <span class="persona-name">Creator</span>
+              <span class="persona-role-badge">Thesis • Proposal</span>
+            </div>
+          </div>
+          <div class="card-badges">
+            <span id="badge-round-creator" class="round-pill">Round 1</span>
+            <span id="badge-status-creator" class="persona-status-pill">
+              <span class="pill-dot"></span>
+              <span id="status-text-creator">Standby</span>
+            </span>
+          </div>
+        </header>
+
+        <div id="body-creator" class="card-body">
+          <div id="placeholder-creator" class="placeholder-state">
+            <div class="placeholder-icon">🏛️</div>
+            <div class="placeholder-text">Waiting for Council to convene...</div>
+          </div>
+          <div id="output-creator" class="stream-content" style="display: none;"></div>
+        </div>
+
+        <footer class="card-footer">
+          <span class="governed-tag">MODEL_CREATOR</span>
+          <span id="counter-creator" class="token-counter">0 words</span>
+        </footer>
+      </article>
+
+      <!-- 2. Contrarian (Critique) -->
+      <article id="card-contrarian" class="persona-card contrarian">
+        <header class="card-header">
+          <div class="card-persona-title">
+            <div class="persona-avatar">⚖️</div>
+            <div class="persona-names">
+              <span class="persona-name">Contrarian</span>
+              <span class="persona-role-badge">Critique • Antithesis</span>
+            </div>
+          </div>
+          <div class="card-badges">
+            <span id="badge-round-contrarian" class="round-pill">Round 1</span>
+            <span id="badge-status-contrarian" class="persona-status-pill">
+              <span class="pill-dot"></span>
+              <span id="status-text-contrarian">Standby</span>
+            </span>
+          </div>
+        </header>
+
+        <div id="body-contrarian" class="card-body">
+          <div id="placeholder-contrarian" class="placeholder-state">
+            <div class="placeholder-icon">⚖️</div>
+            <div class="placeholder-text">Awaiting Creator thesis before formulating counter-arguments...</div>
+          </div>
+          <div id="output-contrarian" class="stream-content" style="display: none;"></div>
+        </div>
+
+        <footer class="card-footer">
+          <span class="governed-tag">MODEL_CONTRARIAN</span>
+          <span id="counter-contrarian" class="token-counter">0 words</span>
+        </footer>
+      </article>
+
+      <!-- 3. Synthesizer (Consensus Verdict) -->
+      <article id="card-synthesizer" class="persona-card synthesizer">
+        <header class="card-header">
+          <div class="card-persona-title">
+            <div class="persona-avatar">✨</div>
+            <div class="persona-names">
+              <span class="persona-name">Synthesizer</span>
+              <span class="persona-role-badge">Consensus Verdict</span>
+            </div>
+          </div>
+          <div class="card-badges">
+            <span id="badge-round-synthesizer" class="round-pill">Round 1</span>
+            <span id="badge-status-synthesizer" class="persona-status-pill">
+              <span class="pill-dot"></span>
+              <span id="status-text-synthesizer">Standby</span>
+            </span>
+          </div>
+        </header>
+
+        <div id="body-synthesizer" class="card-body">
+          <div id="placeholder-synthesizer" class="placeholder-state">
+            <div class="placeholder-icon">✨</div>
+            <div class="placeholder-text">Awaiting Creator and Contrarian dialectic to synthesize binding verdict...</div>
+          </div>
+          <div id="output-synthesizer" class="stream-content" style="display: none;"></div>
+        </div>
+
+        <footer class="card-footer">
+          <span class="governed-tag">MODEL_SYNTHESIZER</span>
+          <span id="counter-synthesizer" class="token-counter">0 words</span>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <span>Pydantic Telegram Council • Sovereign Deliberation Chamber • Zero External CDNs</span>
+    </footer>
+  </div>
+
+  <!-- Vanilla JS SSE Event Reader & Chamber Controller -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- DOM Elements ---
+      const topicInput = document.getElementById('topic-input');
+      const inputChatId = document.getElementById('input-chat-id');
+      const inputSessionId = document.getElementById('input-session-id');
+      const btnConvene = document.getElementById('btn-convene');
+      const btnConveneText = document.getElementById('btn-convene-text');
+      const btnClear = document.getElementById('btn-clear');
+      const btnAbort = document.getElementById('btn-abort');
+      const chamberStatusBadge = document.getElementById('chamber-status-badge');
+      const chamberStatusText = document.getElementById('chamber-status-text');
+      const transcriptBanner = document.getElementById('transcript-banner');
+      const transcriptPathDisplay = document.getElementById('transcript-path-display');
+      const btnCopyPath = document.getElementById('btn-copy-path');
+      const btnCopyMarkdown = document.getElementById('btn-copy-markdown');
+      const errorAlert = document.getElementById('error-alert');
+      const errorAlertMessage = document.getElementById('error-alert-message');
+      const btnCloseError = document.getElementById('btn-close-error');
+
+      // Persona references
+      const personas = {
+        creator: {
+          card: document.getElementById('card-creator'),
+          body: document.getElementById('body-creator'),
+          output: document.getElementById('output-creator'),
+          placeholder: document.getElementById('placeholder-creator'),
+          statusPill: document.getElementById('badge-status-creator'),
+          statusText: document.getElementById('status-text-creator'),
+          roundBadge: document.getElementById('badge-round-creator'),
+          counter: document.getElementById('counter-creator'),
+          buffer: '',
+          rawDelta: ''
+        },
+        contrarian: {
+          card: document.getElementById('card-contrarian'),
+          body: document.getElementById('body-contrarian'),
+          output: document.getElementById('output-contrarian'),
+          placeholder: document.getElementById('placeholder-contrarian'),
+          statusPill: document.getElementById('badge-status-contrarian'),
+          statusText: document.getElementById('status-text-contrarian'),
+          roundBadge: document.getElementById('badge-round-contrarian'),
+          counter: document.getElementById('counter-contrarian'),
+          buffer: '',
+          rawDelta: ''
+        },
+        synthesizer: {
+          card: document.getElementById('card-synthesizer'),
+          body: document.getElementById('body-synthesizer'),
+          output: document.getElementById('output-synthesizer'),
+          placeholder: document.getElementById('placeholder-synthesizer'),
+          statusPill: document.getElementById('badge-status-synthesizer'),
+          statusText: document.getElementById('status-text-synthesizer'),
+          roundBadge: document.getElementById('badge-round-synthesizer'),
+          counter: document.getElementById('counter-synthesizer'),
+          buffer: '',
+          rawDelta: ''
+        }
+      };
+
+      let activeAbortController = null;
+      let lastTranscriptPath = '';
+      let isDeliberating = false;
+
+      // --- Helper: Safe Markdown Formatter (Zero-Dependency) ---
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatMarkdown(md) {
+        if (!md) return '';
+        let escaped = escapeHtml(md);
+
+        // Code blocks: ```lang ... ```
+        escaped = escaped.replace(/```([a-zA-Z0-9_\-]*)\n([\s\S]*?)```/g, function (_, lang, code) {
+          return '<pre class="code-block"><code class="lang-' + lang + '">' + code.trim() + '</code></pre>';
+        });
+
+        // Inline code: `code`
+        escaped = escaped.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+
+        // Headers
+        escaped = escaped.replace(/^#### (.*$)/gim, '<h4 class="md-h4">$1</h4>');
+        escaped = escaped.replace(/^### (.*$)/gim, '<h3 class="md-h3">$1</h3>');
+        escaped = escaped.replace(/^## (.*$)/gim, '<h2 class="md-h2">$1</h2>');
+        escaped = escaped.replace(/^# (.*$)/gim, '<h1 class="md-h1">$1</h1>');
+
+        // Blockquotes
+        escaped = escaped.replace(/^&gt; (.*$)/gim, '<blockquote class="md-blockquote">$1</blockquote>');
+
+        // Strong & Em
+        escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+        // Bullet lists
+        escaped = escaped.replace(/^[\*\-] (.*$)/gim, '<li class="md-li">$1</li>');
+        escaped = escaped.replace(/((?:<li class="md-li">.*?<\/li>\n?)+)/g, '<ul class="md-ul">$1</ul>');
+
+        // Paragraph gaps & breaks
+        escaped = escaped.replace(/\n\n/g, '<div class="md-p-gap"></div>');
+        escaped = escaped.replace(/\n/g, '<br/>');
+
+        return escaped;
+      }
+
+      function updateCounter(personaKey) {
+        const text = personas[personaKey].buffer.trim();
+        if (!text) {
+          personas[personaKey].counter.textContent = '0 words';
+          return;
+        }
+        const words = text.split(/\s+/).filter(Boolean).length;
+        personas[personaKey].counter.textContent = words + (words === 1 ? ' word' : ' words');
+      }
+
+      // --- Chamber State Management ---
+      function setChamberStatus(state, label) {
+        chamberStatusBadge.className = 'status-badge ' + state;
+        chamberStatusText.textContent = label;
+      }
+
+      function setActiveCard(activeKey) {
+        Object.keys(personas).forEach(function (key) {
+          if (key === activeKey) {
+            personas[key].card.classList.add('is-active');
+          } else {
+            personas[key].card.classList.remove('is-active');
+          }
+        });
+      }
+
+      function showError(message) {
+        errorAlertMessage.textContent = message;
+        errorAlert.classList.add('is-visible');
+      }
+
+      function hideError() {
+        errorAlert.classList.remove('is-visible');
+      }
+
+      function resetChamber() {
+        if (activeAbortController) {
+          activeAbortController.abort();
+          activeAbortController = null;
+        }
+        isDeliberating = false;
+        setChamberStatus('idle', 'Chamber Idle');
+        setActiveCard(null);
+        hideError();
+        transcriptBanner.classList.remove('is-visible');
+        lastTranscriptPath = '';
+
+        Object.keys(personas).forEach(function (key) {
+          const p = personas[key];
+          p.buffer = '';
+          p.rawDelta = '';
+          p.output.innerHTML = '';
+          p.output.style.display = 'none';
+          p.placeholder.style.display = 'flex';
+          p.statusPill.className = 'persona-status-pill';
+          p.statusText.textContent = 'Standby';
+          p.roundBadge.textContent = 'Round 1';
+          p.counter.textContent = '0 words';
+        });
+
+        btnConvene.disabled = false;
+        btnConveneText.textContent = 'Convene Council';
+        btnAbort.style.display = 'none';
+      }
+
+      // --- Suggestion Chips Handler ---
+      document.querySelectorAll('.suggestion-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const prompt = chip.getAttribute('data-prompt');
+          if (prompt) {
+            topicInput.value = prompt;
+            topicInput.focus();
+          }
+        });
+      });
+
+      // --- Copy Actions ---
+      btnCopyPath.addEventListener('click', function () {
+        if (!lastTranscriptPath) return;
+        navigator.clipboard.writeText(lastTranscriptPath).then(function () {
+          const original = btnCopyPath.textContent;
+          btnCopyPath.textContent = 'Copied!';
+          setTimeout(function () { btnCopyPath.textContent = original; }, 1800);
+        });
+      });
+
+      btnCopyMarkdown.addEventListener('click', function () {
+        const topic = topicInput.value.trim();
+        const transcriptLines = [
+          '# Council Deliberation Transcript',
+          '',
+          '**Topic:** ' + topic,
+          '**Session ID:** ' + (inputSessionId.value.trim() || 'auto-session'),
+          '**Storage Path:** `' + lastTranscriptPath + '`',
+          '',
+          '---',
+          '',
+          '## 🏛️ Creator (Thesis)',
+          '',
+          personas.creator.buffer || '*(No content)*',
+          '',
+          '---',
+          '',
+          '## ⚖️ Contrarian (Critique)',
+          '',
+          personas.contrarian.buffer || '*(No content)*',
+          '',
+          '---',
+          '',
+          '## ✨ Synthesizer (Consensus Verdict)',
+          '',
+          personas.synthesizer.buffer || '*(No content)*',
+          ''
+        ];
+
+        navigator.clipboard.writeText(transcriptLines.join('\n')).then(function () {
+          const original = btnCopyMarkdown.textContent;
+          btnCopyMarkdown.textContent = 'Copied Markdown!';
+          setTimeout(function () { btnCopyMarkdown.textContent = original; }, 1800);
+        });
+      });
+
+      btnCloseError.addEventListener('click', hideError);
+
+      btnClear.addEventListener('click', function () {
+        topicInput.value = '';
+        inputSessionId.value = '';
+        resetChamber();
+      });
+
+      btnAbort.addEventListener('click', function () {
+        if (activeAbortController) {
+          activeAbortController.abort();
+          activeAbortController = null;
+        }
+        isDeliberating = false;
+        setActiveCard(null);
+        setChamberStatus('idle', 'Deliberation Aborted');
+        btnConvene.disabled = false;
+        btnConveneText.textContent = 'Convene Council';
+        btnAbort.style.display = 'none';
+        showError('Deliberation aborted by operator.');
+      });
+
+      // --- SSE Stream Reader & Event Dispatcher ---
+      function handleSseEvent(eventType, eventData) {
+        let payload = {};
+        if (typeof eventData === 'string' && eventData.trim().startsWith('{')) {
+          try {
+            payload = JSON.parse(eventData);
+          } catch (e) {
+            payload = { raw: eventData };
+          }
+        } else if (typeof eventData === 'object' && eventData !== null) {
+          payload = eventData;
+        } else {
+          payload = { raw: eventData };
+        }
+
+        const personaKey = (payload.persona || '').toLowerCase();
+        const targetPersona = personas[personaKey];
+
+        switch (eventType) {
+          case 'council_phase': {
+            const roundNum = payload.round || 1;
+            const status = payload.status || 'started';
+
+            if (targetPersona) {
+              setActiveCard(personaKey);
+              targetPersona.roundBadge.textContent = 'Round ' + roundNum;
+              targetPersona.statusPill.className = 'persona-status-pill active';
+
+              if (personaKey === 'creator') {
+                targetPersona.statusText.textContent = 'Deliberating Thesis...';
+              } else if (personaKey === 'contrarian') {
+                targetPersona.statusText.textContent = 'Formulating Critique...';
+              } else if (personaKey === 'synthesizer') {
+                targetPersona.statusText.textContent = 'Synthesizing Verdict...';
+              } else {
+                targetPersona.statusText.textContent = 'Active...';
+              }
+
+              // Hide placeholder, reveal stream content
+              targetPersona.placeholder.style.display = 'none';
+              targetPersona.output.style.display = 'block';
+            }
+
+            const personaLabel = personaKey ? (personaKey.charAt(0).toUpperCase() + personaKey.slice(1)) : 'Phase';
+            setChamberStatus('running', 'In Deliberation (' + personaLabel + ' R' + roundNum + ')');
+            break;
+          }
+
+          case 'token_delta': {
+            if (targetPersona && payload.delta) {
+              // Ensure placeholder is hidden
+              targetPersona.placeholder.style.display = 'none';
+              targetPersona.output.style.display = 'block';
+
+              targetPersona.buffer += payload.delta;
+              targetPersona.output.innerHTML = formatMarkdown(targetPersona.buffer);
+              updateCounter(personaKey);
+
+              // Auto-scroll to bottom if close to bottom
+              const bodyEl = targetPersona.body;
+              const isNearBottom = (bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight) < 120;
+              if (isNearBottom) {
+                bodyEl.scrollTop = bodyEl.scrollHeight;
+              }
+            }
+            break;
+          }
+
+          case 'turn_completed': {
+            const roundNum = payload.round || 1;
+            if (targetPersona) {
+              targetPersona.roundBadge.textContent = 'Round ' + roundNum;
+              targetPersona.statusPill.className = 'persona-status-pill complete';
+
+              if (personaKey === 'creator') {
+                targetPersona.statusText.textContent = 'Thesis Formulated';
+              } else if (personaKey === 'contrarian') {
+                targetPersona.statusText.textContent = 'Critique Delivered';
+              } else if (personaKey === 'synthesizer') {
+                targetPersona.statusText.textContent = 'Verdict Delivered';
+              } else {
+                targetPersona.statusText.textContent = 'Turn Complete';
+              }
+
+              // If full content is provided in payload, reconcile buffer
+              if (payload.content && typeof payload.content === 'string') {
+                targetPersona.buffer = payload.content;
+                targetPersona.placeholder.style.display = 'none';
+                targetPersona.output.style.display = 'block';
+                targetPersona.output.innerHTML = formatMarkdown(targetPersona.buffer);
+                updateCounter(personaKey);
+              }
+            }
+            break;
+          }
+
+          case 'deliberation_complete': {
+            isDeliberating = false;
+            setActiveCard(null);
+            setChamberStatus('consensus', 'Consensus Reached');
+
+            lastTranscriptPath = payload.transcript_path || 'sessions/persisted.md';
+            transcriptPathDisplay.textContent = lastTranscriptPath;
+            transcriptBanner.classList.add('is-visible');
+
+            btnConvene.disabled = false;
+            btnConveneText.textContent = 'Convene Council';
+            btnAbort.style.display = 'none';
+            break;
+          }
+
+          case 'error': {
+            isDeliberating = false;
+            setActiveCard(null);
+            setChamberStatus('error', 'Deliberation Failed');
+            const errMsg = payload.error || payload.message || payload.raw || 'Unknown error occurred during deliberation.';
+            showError('Council error: ' + errMsg);
+
+            btnConvene.disabled = false;
+            btnConveneText.textContent = 'Convene Council';
+            btnAbort.style.display = 'none';
+            break;
+          }
+
+          default:
+            // Fallback for unhandled event types
+            break;
+        }
+      }
+
+      async function conveneCouncil() {
+        const topic = topicInput.value.trim();
+        if (!topic) {
+          showError('Please enter a topic or dilemma for Council deliberation.');
+          topicInput.focus();
+          return;
+        }
+
+        hideError();
+        transcriptBanner.classList.remove('is-visible');
+
+        // Reset cards for fresh run
+        Object.keys(personas).forEach(function (key) {
+          const p = personas[key];
+          p.buffer = '';
+          p.rawDelta = '';
+          p.output.innerHTML = '';
+          p.output.style.display = 'none';
+          p.placeholder.style.display = 'flex';
+          p.statusPill.className = 'persona-status-pill';
+          p.statusText.textContent = 'Standby';
+          p.roundBadge.textContent = 'Round 1';
+          p.counter.textContent = '0 words';
+        });
+
+        // Resolve Session ID and Chat ID
+        let sessionId = inputSessionId.value.trim();
+        if (!sessionId) {
+          sessionId = 'web-chamber-' + Date.now();
+          inputSessionId.value = sessionId;
+        }
+
+        const rawChatId = inputChatId.value.trim();
+        const chatId = parseInt(rawChatId, 10) || 123456789;
+
+        isDeliberating = true;
+        btnConvene.disabled = true;
+        btnConveneText.textContent = 'Deliberating...';
+        btnAbort.style.display = 'inline-flex';
+        setChamberStatus('running', 'Convening Council...');
+
+        activeAbortController = new AbortController();
+
+        try {
+          const response = await fetch('/api/deliberate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'text/event-stream'
+            },
+            body: JSON.stringify({
+              topic: topic,
+              chat_id: chatId,
+              session_id: sessionId
+            }),
+            signal: activeAbortController.signal
+          });
+
+          if (!response.ok) {
+            const errBody = await response.text();
+            throw new Error('HTTP ' + response.status + ': ' + (errBody || response.statusText));
+          }
+
+          if (!response.body) {
+            throw new Error('ReadableStream not supported or empty response body received.');
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let streamBuffer = '';
+          let currentEvent = '';
+          let currentDataLines = [];
+
+          while (true) {
+            const result = await reader.read();
+            if (result.done) break;
+
+            streamBuffer += decoder.decode(result.value, { stream: true });
+            const lines = streamBuffer.split(/\r\n|\r|\n/);
+            // Retain incomplete last line in streamBuffer
+            streamBuffer = lines.pop() || '';
+
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i];
+
+              if (line.startsWith('event:')) {
+                currentEvent = line.slice(6).trim();
+              } else if (line.startsWith('data:')) {
+                // If a leading space exists immediately after "data:", trim only one space
+                let dataPayload = '';
+                if (line.startsWith('data: ')) {
+                  dataPayload = line.slice(6);
+                } else {
+                  dataPayload = line.slice(5);
+                }
+                currentDataLines.push(dataPayload);
+              } else if (line.trim() === '') {
+                // Empty line triggers dispatch of accumulated event
+                if (currentDataLines.length > 0 || currentEvent) {
+                  const combinedData = currentDataLines.join('\n');
+                  handleSseEvent(currentEvent || 'message', combinedData);
+                  currentEvent = '';
+                  currentDataLines = [];
+                }
+              }
+            }
+          }
+
+          // Dispatch any trailing event remaining in buffer
+          if (currentDataLines.length > 0 || currentEvent) {
+            const combinedData = currentDataLines.join('\n');
+            handleSseEvent(currentEvent || 'message', combinedData);
+          }
+
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            setChamberStatus('idle', 'Deliberation Aborted');
+          } else {
+            setChamberStatus('error', 'Connection Error');
+            showError('Deliberation streaming failed: ' + (err.message || String(err)));
+          }
+        } finally {
+          activeAbortController = null;
+          isDeliberating = false;
+          btnConvene.disabled = false;
+          btnConveneText.textContent = 'Convene Council';
+          btnAbort.style.display = 'none';
+        }
+      }
+
+      btnConvene.addEventListener('click', conveneCouncil);
+
+      topicInput.addEventListener('keydown', function (e) {
+        // Ctrl+Enter or Cmd+Enter convenes council
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (!isDeliberating) {
+            conveneCouncil();
+          }
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
